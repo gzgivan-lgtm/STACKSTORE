@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 // Production Vercel: ganti dengan URL Vercel kamu
 const String baseUrl = String.fromEnvironment(
   'API_URL',
-  defaultValue: 'http://localhost:3000/api',
+  defaultValue: 'https://stackstore-backend.vercel.app/api',
 );
 
 class ApiService {
