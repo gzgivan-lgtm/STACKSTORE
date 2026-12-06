@@ -6,7 +6,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 // Chrome/web: localhost
 // HP Android: IP komputer (cek ipconfig)
 // Emulator Android: 10.0.2.2
-const String baseUrl = 'http://localhost:3000/api';
+// Production Vercel: ganti dengan URL Vercel kamu
+const String baseUrl = String.fromEnvironment(
+  'API_URL',
+  defaultValue: 'http://localhost:3000/api',
+);
 
 class ApiService {
   static Future<void> simpanToken(String token) async {

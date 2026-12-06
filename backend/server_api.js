@@ -346,10 +346,16 @@ app.get('/api/admin/statistik', authMiddleware, adminMiddleware, async (req, res
 
 // ==================== START ====================
 buatTabel().then(() => {
-  const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => {
-    console.log(`Server berjalan di http://localhost:${PORT}`);
-  });
+  // Hanya jalankan server lokal jika bukan di Vercel
+  if (!process.env.VERCEL) {
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => {
+      console.log(`Server berjalan di http://localhost:${PORT}`);
+    });
+  }
 }).catch(err => {
   console.error('Gagal konek ke database:', err.message);
 });
+
+// Export untuk Vercel serverless
+module.exports = app;
