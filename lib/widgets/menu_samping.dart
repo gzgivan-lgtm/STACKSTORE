@@ -9,13 +9,12 @@ import '../pages/halaman_cek_transaksi.dart';
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
 
-  // ini fungsi buat cek apakah user sudah login (ada token atau tidak)
+  // Returns true if a stored token exists
   Future<bool> cekSudahLogin() async {
     String token = await ApiService.ambilToken();
     return token.isNotEmpty;
   }
 
-  // ini fungsi buat ambil nama user yang sedang login
   Future<String> ambilNamaUser() async {
     return await ApiService.ambilNamaUser();
   }
@@ -32,7 +31,7 @@ class AppDrawer extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header drawer
+                // Header
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
@@ -67,7 +66,6 @@ class AppDrawer extends StatelessWidget {
                   onTap: () => Navigator.pop(context),
                 ),
 
-                // Menu Flash Sale
                 _buatMenuItem(
                   icon: Icons.flash_on,
                   label: 'Flash Sale',
@@ -87,7 +85,7 @@ class AppDrawer extends StatelessWidget {
                   },
                 ),
 
-                // Menu Kelola Produk hanya muncul jika sudah login
+                // Kelola Produk hanya tersedia setelah login
                 if (sudahLogin) ...[
                   const Divider(color: Colors.white24),
                   _buatMenuItem(
@@ -101,8 +99,6 @@ class AppDrawer extends StatelessWidget {
                 ],
 
                 const Divider(color: Colors.white24),
-
-                // Menu Bantuan dihapus
 
                 if (sudahLogin)
                   _buatMenuItem(
@@ -136,7 +132,6 @@ class AppDrawer extends StatelessWidget {
     );
   }
 
-  // Fungsi pembantu untuk membuat item menu di drawer
   Widget _buatMenuItem({
     required IconData icon,
     required String label,

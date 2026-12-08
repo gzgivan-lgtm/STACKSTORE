@@ -17,7 +17,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 const SECRET = process.env.JWT_SECRET;
 
-// Setup multer untuk upload gambar
+// Multer: simpan file ke folder uploads dengan nama timestamp
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     const dir = path.join(__dirname, 'uploads');
@@ -43,17 +43,14 @@ const db = mysql.createPool({
   connectionLimit: 10,
 });
 
-// Buat tabel dan seed admin
 async function buatTabel() {
-  // Tambah kolom role jika belum ada (MySQL Aiven tidak support IF NOT EXISTS untuk ALTER)
+  // ALTER gagal diam-diam jika kolom sudah ada — itu memang yang diharapkan
   try {
     await db.execute(`ALTER TABLE users ADD COLUMN role ENUM('user','admin') DEFAULT 'user'`);
-    console.log('Kolom role berhasil ditambahkan.');
   } catch (e) {
-    // Kolom sudah ada, lanjut
+    // kolom sudah ada
   }
 
-  // Tabel users dengan kolom role
   await db.execute(`
     CREATE TABLE IF NOT EXISTS users (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -65,7 +62,6 @@ async function buatTabel() {
     )
   `);
 
-  // Tabel produk (game topup) dari database
   await db.execute(`
     CREATE TABLE IF NOT EXISTS games (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -77,7 +73,6 @@ async function buatTabel() {
     )
   `);
 
-  // Tabel flash sale
   await db.execute(`
     CREATE TABLE IF NOT EXISTS flash_sale (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -90,7 +85,6 @@ async function buatTabel() {
     )
   `);
 
-  // Tabel transaksi
   await db.execute(`
     CREATE TABLE IF NOT EXISTS transaksi (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -107,7 +101,6 @@ async function buatTabel() {
     )
   `);
 
-  // Tabel produk (CRUD produk lama)
   await db.execute(`
     CREATE TABLE IF NOT EXISTS products (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -159,8 +152,6 @@ async function headerAuth(token) {
   return { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` };
 }
 
-// ==================== AUTH ====================
-
 app.post('/api/register', async (req, res) => {
   const { name, email, password } = req.body;
   if (!name || !email || !password)
@@ -195,21 +186,15 @@ app.post('/api/login', async (req, res) => {
   });
 });
 
-// ==================== PUBLIC (tidak butuh token) ====================
-
-// GET semua game untuk halaman utama
 app.get('/api/public/games', async (req, res) => {
   const [rows] = await db.execute('SELECT * FROM games WHERE aktif = 1 ORDER BY id DESC');
   return res.json({ data: rows });
 });
 
-// GET flash sale untuk halaman utama
 app.get('/api/public/flashsale', async (req, res) => {
   const [rows] = await db.execute('SELECT * FROM flash_sale WHERE aktif = 1 ORDER BY id DESC');
   return res.json({ data: rows });
 });
-
-// ==================== CRUD PRODUK (user) ====================
 
 app.get('/api/products', authMiddleware, async (req, res) => {
   const [rows] = await db.execute('SELECT * FROM products ORDER BY id DESC');
@@ -239,9 +224,6 @@ app.delete('/api/products/:id', authMiddleware, async (req, res) => {
   return res.json({ message: 'Produk dihapus' });
 });
 
-// ==================== TRANSAKSI ====================
-
-// User buat transaksi
 app.post('/api/transaksi', authMiddleware, async (req, res) => {
   const { game, item, jumlah, total_harga, metode_bayar, id_game } = req.body;
   await db.execute(
@@ -251,7 +233,6 @@ app.post('/api/transaksi', authMiddleware, async (req, res) => {
   return res.status(201).json({ message: 'Transaksi berhasil' });
 });
 
-// User lihat transaksi sendiri
 app.get('/api/transaksi/saya', authMiddleware, async (req, res) => {
   const [rows] = await db.execute(
     'SELECT * FROM transaksi WHERE user_id = ? ORDER BY created_at DESC', [req.user.id]
@@ -259,9 +240,6 @@ app.get('/api/transaksi/saya', authMiddleware, async (req, res) => {
   return res.json({ data: rows });
 });
 
-// ==================== ADMIN ====================
-
-// GET semua transaksi
 app.get('/api/admin/transaksi', authMiddleware, adminMiddleware, async (req, res) => {
   const [rows] = await db.execute(`
     SELECT t.*, u.name as nama_user, u.email as email_user
@@ -271,19 +249,16 @@ app.get('/api/admin/transaksi', authMiddleware, adminMiddleware, async (req, res
   return res.json({ data: rows });
 });
 
-// GET semua user
 app.get('/api/admin/users', authMiddleware, adminMiddleware, async (req, res) => {
   const [rows] = await db.execute('SELECT id, name, email, role, created_at FROM users ORDER BY id DESC');
   return res.json({ data: rows });
 });
 
-// GET semua game
 app.get('/api/admin/games', authMiddleware, adminMiddleware, async (req, res) => {
   const [rows] = await db.execute('SELECT * FROM games ORDER BY id DESC');
   return res.json({ data: rows });
 });
 
-// POST tambah game (dengan upload gambar)
 app.post('/api/admin/games', authMiddleware, adminMiddleware, upload.single('gambar'), async (req, res) => {
   const { nama, publisher } = req.body;
   if (!nama) return res.status(400).json({ message: 'Nama game wajib diisi' });
@@ -295,7 +270,6 @@ app.post('/api/admin/games', authMiddleware, adminMiddleware, upload.single('gam
   return res.status(201).json({ message: 'Game ditambahkan', data: { id: result.insertId, nama, publisher, gambar } });
 });
 
-// PUT edit game
 app.put('/api/admin/games/:id', authMiddleware, adminMiddleware, upload.single('gambar'), async (req, res) => {
   const { nama, publisher } = req.body;
   let gambar = req.body.gambar_lama;
@@ -305,19 +279,16 @@ app.put('/api/admin/games/:id', authMiddleware, adminMiddleware, upload.single('
   return res.json({ message: 'Game diupdate' });
 });
 
-// DELETE hapus game
 app.delete('/api/admin/games/:id', authMiddleware, adminMiddleware, async (req, res) => {
   await db.execute('DELETE FROM games WHERE id=?', [req.params.id]);
   return res.json({ message: 'Game dihapus' });
 });
 
-// GET flash sale
 app.get('/api/admin/flashsale', authMiddleware, adminMiddleware, async (req, res) => {
   const [rows] = await db.execute('SELECT * FROM flash_sale ORDER BY id DESC');
   return res.json({ data: rows });
 });
 
-// POST tambah flash sale
 app.post('/api/admin/flashsale', authMiddleware, adminMiddleware, async (req, res) => {
   const { game, item, harga_asli, harga_diskon, hemat } = req.body;
   if (!game || !item || !harga_asli || !harga_diskon)
@@ -329,13 +300,11 @@ app.post('/api/admin/flashsale', authMiddleware, adminMiddleware, async (req, re
   return res.status(201).json({ message: 'Flash sale ditambahkan' });
 });
 
-// DELETE hapus flash sale
 app.delete('/api/admin/flashsale/:id', authMiddleware, adminMiddleware, async (req, res) => {
   await db.execute('DELETE FROM flash_sale WHERE id=?', [req.params.id]);
   return res.json({ message: 'Flash sale dihapus' });
 });
 
-// Statistik dashboard admin
 app.get('/api/admin/statistik', authMiddleware, adminMiddleware, async (req, res) => {
   const [[{ total_user }]] = await db.execute('SELECT COUNT(*) as total_user FROM users WHERE role = "user"');
   const [[{ total_transaksi }]] = await db.execute('SELECT COUNT(*) as total_transaksi FROM transaksi');
@@ -344,9 +313,7 @@ app.get('/api/admin/statistik', authMiddleware, adminMiddleware, async (req, res
   return res.json({ total_user, total_transaksi, total_pendapatan: total_pendapatan || 0, total_game });
 });
 
-// ==================== START ====================
 buatTabel().then(() => {
-  // Hanya jalankan server lokal jika bukan di Vercel
   if (!process.env.VERCEL) {
     const PORT = process.env.PORT || 3000;
     app.listen(PORT, () => {

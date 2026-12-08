@@ -3,10 +3,6 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Chrome/web: localhost
-// HP Android: IP komputer (cek ipconfig)
-// Emulator Android: 10.0.2.2
-// Production Vercel: ganti dengan URL Vercel kamu
 const String baseUrl = String.fromEnvironment(
   'API_URL',
   defaultValue: 'https://stackstore-backend.vercel.app/api',
@@ -40,8 +36,6 @@ class ApiService {
     await prefs.remove('email_user');
     await prefs.remove('role_user');
   }
-
-  // ==================== PUBLIC (tidak butuh token) ====================
 
   static Future<List<dynamic>> ambilGamePublik() async {
     http.Response response = await http.get(Uri.parse('$baseUrl/public/games'));
@@ -91,8 +85,6 @@ class ApiService {
     };
   }
 
-  // ==================== CRUD PRODUK ====================
-
   static Future<List<dynamic>> ambilProduk() async {
     final headers = await _headerAuth();
     http.Response response = await http.get(Uri.parse('$baseUrl/products'), headers: headers);
@@ -120,8 +112,6 @@ class ApiService {
     return response.statusCode == 200;
   }
 
-  // ==================== TRANSAKSI ====================
-
   static Future<Map<String, dynamic>> buatTransaksi({
     required String game,
     required String item,
@@ -148,8 +138,6 @@ class ApiService {
     http.Response response = await http.get(Uri.parse('$baseUrl/transaksi/saya'), headers: headers);
     return jsonDecode(response.body)['data'] ?? [];
   }
-
-  // ==================== ADMIN ====================
 
   static Future<Map<String, dynamic>> ambilStatistik() async {
     final headers = await _headerAuth();

@@ -95,7 +95,7 @@ class _HalamanTopupState extends State<HalamanTopup> {
             onPressed: () {
               Navigator.pop(context);
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(backgroundColor: Colors.green, content: Text('✅ Pesanan ${item['item']} berhasil!')),
+                SnackBar(backgroundColor: Colors.green, content: Text('Pesanan ${item['item']} berhasil!')),
               );
               setState(() { indexDipilih = null; jumlah = 1; idController.clear(); });
             },
@@ -138,7 +138,6 @@ class _HalamanTopupState extends State<HalamanTopup> {
     ]);
   }
 
-  // ===== KONTEN KIRI =====
   Widget _kontenKiri(List<Map<String, dynamic>> listTopup, String? pathGambar, Map<String, dynamic>? itemDipilih) {
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -171,7 +170,6 @@ class _HalamanTopupState extends State<HalamanTopup> {
                   spacing: 16,
                   children: [
                     _badge(Icons.bolt, 'Proses Cepat', Colors.yellow),
-                    _badge(Icons.chat_bubble_outline, 'Layanan Chat 24/7', Colors.blue),
                     _badge(Icons.verified, 'Pembayaran Aman', Colors.green),
                   ],
                 ),
@@ -222,7 +220,6 @@ class _HalamanTopupState extends State<HalamanTopup> {
             decoration: BoxDecoration(color: const Color(0xFF2D0000), borderRadius: BorderRadius.circular(10)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Row(children: [
-                Text('🔥 ', style: TextStyle(fontSize: 14)),
                 Text('Top Up', style: TextStyle(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold)),
               ]),
               const SizedBox(height: 10),
@@ -416,30 +413,10 @@ class _HalamanTopupState extends State<HalamanTopup> {
     );
   }
 
-  // ===== KONTEN KANAN =====
   Widget _kontenKanan(List<Map<String, dynamic>> listTopup, Map<String, dynamic>? itemDipilih) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 16, 16, 16),
       child: Column(children: [
-        // Rating
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: const Color(0xFF2D0000), borderRadius: BorderRadius.circular(10)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Ulasan dan rating', style: TextStyle(color: Colors.white54, fontSize: 12)),
-            const SizedBox(height: 6),
-            Row(children: [
-              const Text('5.00', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
-              const SizedBox(width: 8),
-              Row(children: List.generate(5, (_) => const Icon(Icons.star, color: Colors.amber, size: 20))),
-            ]),
-            const Text('Berdasarkan total 550 rating', style: TextStyle(color: Colors.white38, fontSize: 11)),
-          ]),
-        ),
-
-        const SizedBox(height: 10),
-
         // Bantuan
         Container(
           width: double.infinity,
@@ -450,14 +427,14 @@ class _HalamanTopupState extends State<HalamanTopup> {
             const SizedBox(width: 10),
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
               Text('Butuh Bantuan?', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
-              Text('Kamu bisa hubungi admin disini.', style: TextStyle(color: Colors.white54, fontSize: 11)),
+              Text('Hubungi admin melalui menu Kontak.', style: TextStyle(color: Colors.white54, fontSize: 11)),
             ]),
           ]),
         ),
 
         const SizedBox(height: 10),
 
-        // Ringkasan
+        // Ringkasan pesanan dan tombol pesan
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(14),
@@ -467,7 +444,7 @@ class _HalamanTopupState extends State<HalamanTopup> {
             border: Border.all(color: Colors.white12),
           ),
           child: itemDipilih == null
-              ? const Text('Belum ada item produk yang dipilih.', style: TextStyle(color: Colors.white38, fontSize: 12))
+              ? const Text('Pilih nominal untuk melihat ringkasan.', style: TextStyle(color: Colors.white38, fontSize: 12))
               : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(itemDipilih['item'], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
@@ -511,10 +488,9 @@ class _HalamanTopupState extends State<HalamanTopup> {
         leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context)),
         title: Text('Top Up ${widget.namaGame}', style: const TextStyle(color: Colors.white, fontSize: 16)),
       ),
-      // LayoutBuilder untuk cek ukuran layar
+          // Bagian layout body — 2 kolom di web/tablet, 1 kolom di HP
       body: LayoutBuilder(
         builder: (context, constraints) {
-          // Kalau lebar > 600 (web/tablet) pakai 2 kolom
           if (constraints.maxWidth > 600) {
             return Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -524,7 +500,6 @@ class _HalamanTopupState extends State<HalamanTopup> {
               ],
             );
           }
-          // Kalau HP pakai 1 kolom scrollable
           return SingleChildScrollView(
             child: Column(children: [
               _kontenKiri(listTopup, pathGambar, itemDipilih),
