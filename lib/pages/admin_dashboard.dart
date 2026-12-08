@@ -36,7 +36,12 @@ class _AdminDashboardState extends State<AdminDashboard> {
   void muatStatistik() async {
     try {
       final data = await ApiService.ambilStatistik();
-      setState(() { statistik = data; loading = false; });
+      if (data.containsKey('total_user')) {
+        setState(() { statistik = data; loading = false; });
+      } else {
+        // Token tidak valid atau belum login sebagai admin
+        setState(() { statistik = {}; loading = false; });
+      }
     } catch (e) {
       setState(() => loading = false);
     }
