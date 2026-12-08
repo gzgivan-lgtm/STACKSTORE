@@ -4,6 +4,7 @@ import '../services/koneksi_api.dart';
 import '../data/bahasa.dart';
 import '../pages/halaman_login.dart';
 import '../pages/halaman_produk.dart';
+import '../pages/halaman_cek_transaksi.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -70,14 +71,20 @@ class AppDrawer extends StatelessWidget {
                 _buatMenuItem(
                   icon: Icons.flash_on,
                   label: 'Flash Sale',
-                  onTap: () => Navigator.pop(context),
+                  onTap: () {
+                    Navigator.pop(context);
+                    // Tutup drawer, flash sale ada di halaman utama (scroll ke bawah)
+                  },
                 ),
 
-                // Menu Riwayat
+                // Menu Cek Transaksi
                 _buatMenuItem(
-                  icon: Icons.history,
-                  label: Bahasa.get('riwayat'),
-                  onTap: () => Navigator.pop(context),
+                  icon: Icons.receipt_long,
+                  label: 'Cek Transaksi',
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const CekTransaksiPage()));
+                  },
                 ),
 
                 // Menu Kelola Produk hanya muncul jika sudah login
@@ -95,12 +102,7 @@ class AppDrawer extends StatelessWidget {
 
                 const Divider(color: Colors.white24),
 
-                // Menu Bantuan
-                _buatMenuItem(
-                  icon: Icons.help_outline,
-                  label: Bahasa.get('bantuan'),
-                  onTap: () => Navigator.pop(context),
-                ),
+                // Menu Bantuan dihapus
 
                 if (sudahLogin)
                   _buatMenuItem(

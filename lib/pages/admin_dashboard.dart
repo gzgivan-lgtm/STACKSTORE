@@ -181,7 +181,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Selamat datang, Admin 👋', style: GoogleFonts.poppins(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+          Text('Selamat datang, Admin', style: GoogleFonts.poppins(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           const Text('Berikut ringkasan aktivitas StackStore hari ini.', style: TextStyle(color: Colors.white54, fontSize: 13)),
           const SizedBox(height: 24),

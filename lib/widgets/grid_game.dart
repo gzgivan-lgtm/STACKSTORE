@@ -4,7 +4,7 @@ import '../data/bahasa.dart';
 import '../services/koneksi_api.dart';
 import '../pages/halaman_topup.dart';
 
-const String serverBase = 'http://localhost:3000';
+const String serverBase = 'https://stackstore-backend.vercel.app';
 
 class GameGridSection extends StatefulWidget {
   const GameGridSection({super.key});
@@ -189,7 +189,6 @@ class _GameGridSectionState extends State<GameGridSection> {
               color: const Color(0xFF2D0000),
               borderRadius: BorderRadius.circular(12),
               border: hovered ? Border.all(color: Colors.red.withValues(alpha: 0.6), width: 1.5) : null,
-              boxShadow: hovered ? [BoxShadow(color: Colors.red.withValues(alpha: 0.3), blurRadius: 8)] : null,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

@@ -76,7 +76,7 @@ class _FlashSaleSectionState extends State<FlashSaleSection> {
             ),
             child: Row(
               children: [
-                const Text('⚡', style: TextStyle(fontSize: 18, color: Color(0xFFFFD700))),
+                const Icon(Icons.flash_on, size: 18, color: Color(0xFFFFD700)),
                 const SizedBox(width: 6),
                 Text(Bahasa.get('flash_sale'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                 const SizedBox(width: 10),
@@ -204,7 +204,7 @@ class _FlashCard extends StatelessWidget {
             onPressed: () {
               Navigator.pop(ctx);
               ScaffoldMessenger.of(ctx).showSnackBar(
-                SnackBar(backgroundColor: Colors.green, content: Text('✅ Pesanan ${item['game']} berhasil dibuat!')),
+                SnackBar(backgroundColor: Colors.green, content: Text('Pesanan ${item['game']} berhasil dibuat!')),
               );
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
