@@ -76,21 +76,6 @@ class _AdminTransaksiState extends State<AdminTransaksi> {
     );
   }
 
-  Widget _tombolStatus(dynamic id, String status, Color warna) {
-    return GestureDetector(
-      onTap: () => ubahStatus(id as int, status),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        decoration: BoxDecoration(
-          color: warna.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: warna.withValues(alpha: 0.4)),
-        ),
-        child: Text(status, style: TextStyle(color: warna, fontSize: 11, fontWeight: FontWeight.bold)),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return loading
@@ -134,13 +119,28 @@ class _AdminTransaksiState extends State<AdminTransaksi> {
                               Text('Bayar: ${t['metode_bayar'] ?? '-'} | ${formatTanggal(t['created_at'])}',
                                   style: const TextStyle(color: Colors.white38, fontSize: 11)),
                               const SizedBox(height: 8),
-                              Wrap(
-                                spacing: 6,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
-                                  const Text('Ubah:', style: TextStyle(color: Colors.white38, fontSize: 11)),
-                                  _tombolStatus(t['id'], 'sukses', Colors.green),
-                                  _tombolStatus(t['id'], 'pending', Colors.orange),
-                                  _tombolStatus(t['id'], 'gagal', Colors.red),
+                                  const Text('Ubah status:', style: TextStyle(color: Colors.white38, fontSize: 11)),
+                                  const SizedBox(width: 8),
+                                  DropdownButtonHideUnderline(
+                                    child: DropdownButton<String>(
+                                      value: t['status'] ?? 'pending',
+                                      dropdownColor: const Color(0xFF2D2D2D),
+                                      isDense: true,
+                                      items: const [
+                                        DropdownMenuItem(value: 'sukses', child: Text('sukses', style: TextStyle(color: Colors.green, fontSize: 12, fontWeight: FontWeight.bold))),
+                                        DropdownMenuItem(value: 'pending', child: Text('pending', style: TextStyle(color: Colors.orange, fontSize: 12, fontWeight: FontWeight.bold))),
+                                        DropdownMenuItem(value: 'gagal', child: Text('gagal', style: TextStyle(color: Colors.red, fontSize: 12, fontWeight: FontWeight.bold))),
+                                      ],
+                                      onChanged: (val) {
+                                        if (val != null && val != t['status']) {
+                                          ubahStatus(t['id'] as int, val);
+                                        }
+                                      },
+                                    ),
+                                  ),
                                 ],
                               ),
                             ]),
