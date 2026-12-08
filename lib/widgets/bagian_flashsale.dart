@@ -73,8 +73,7 @@ class _FlashSaleSectionState extends State<FlashSaleSection> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.flash_on, size: 18, color: Color(0xFFFFD700)),
-                const SizedBox(width: 8),
+                const SizedBox(width: 4),
                 Text(Bahasa.get('flash_sale'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                 const Spacer(),
                 Container(

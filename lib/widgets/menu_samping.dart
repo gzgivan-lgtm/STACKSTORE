@@ -9,7 +9,6 @@ import '../pages/halaman_cek_transaksi.dart';
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
 
-  // Returns true if a stored token exists
   Future<bool> cekSudahLogin() async {
     String token = await ApiService.ambilToken();
     return token.isNotEmpty;
@@ -17,6 +16,10 @@ class AppDrawer extends StatelessWidget {
 
   Future<String> ambilNamaUser() async {
     return await ApiService.ambilNamaUser();
+  }
+
+  Future<String> ambilRole() async {
+    return await ApiService.ambilRole();
   }
 
   @override
@@ -85,18 +88,27 @@ class AppDrawer extends StatelessWidget {
                   },
                 ),
 
-                // Kelola Produk hanya tersedia setelah login
-                if (sudahLogin) ...[
-                  const Divider(color: Colors.white24),
-                  _buatMenuItem(
-                    icon: Icons.inventory_2,
-                    label: Bahasa.get('kelola_produk'),
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => const ProductsPage()));
+                // Kelola Produk hanya tersedia untuk admin
+                if (sudahLogin)
+                  FutureBuilder<String>(
+                    future: ambilRole(),
+                    builder: (ctx, snapRole) {
+                      if (snapRole.data != 'admin') return const SizedBox.shrink();
+                      return Column(
+                        children: [
+                          const Divider(color: Colors.white24),
+                          _buatMenuItem(
+                            icon: Icons.inventory_2,
+                            label: Bahasa.get('kelola_produk'),
+                            onTap: () {
+                              Navigator.pop(context);
+                              Navigator.push(context, MaterialPageRoute(builder: (context) => const ProductsPage()));
+                            },
+                          ),
+                        ],
+                      );
                     },
                   ),
-                ],
 
                 const Divider(color: Colors.white24),
 

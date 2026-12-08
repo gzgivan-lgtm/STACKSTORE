@@ -15,6 +15,7 @@ class _HalamanTopupState extends State<HalamanTopup> {
   final idController = TextEditingController();
   int? indexDipilih;
   int jumlah = 1;
+  late TextEditingController jumlahController;
   String? metodeDipilih;
 
   // Menyimpan status buka/tutup tiap kategori pembayaran
@@ -34,8 +35,15 @@ class _HalamanTopupState extends State<HalamanTopup> {
   };
 
   @override
+  void initState() {
+    super.initState();
+    jumlahController = TextEditingController(text: '1');
+  }
+
+  @override
   void dispose() {
     idController.dispose();
+    jumlahController.dispose();
     super.dispose();
   }
 
@@ -276,16 +284,52 @@ class _HalamanTopupState extends State<HalamanTopup> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(color: const Color(0xFF2D0000), borderRadius: BorderRadius.circular(10)),
             child: Row(children: [
-              Expanded(child: Text('$jumlah', style: const TextStyle(color: Colors.white, fontSize: 16))),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1A0000),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: TextField(
+                    controller: jumlahController,
+                    keyboardType: TextInputType.number,
+                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      hintText: '1',
+                      hintStyle: TextStyle(color: Colors.white38),
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                    onChanged: (val) {
+                      final n = int.tryParse(val);
+                      if (n != null && n >= 1) {
+                        setState(() => jumlah = n);
+                      }
+                    },
+                  ),
+                ),
+              ),
               IconButton(
                 icon: const Icon(Icons.add, color: Colors.white),
-                onPressed: () => setState(() => jumlah++),
+                onPressed: () {
+                  setState(() {
+                    jumlah++;
+                    jumlahController.text = jumlah.toString();
+                  });
+                },
                 style: IconButton.styleFrom(backgroundColor: Colors.red, padding: const EdgeInsets.all(8)),
               ),
               const SizedBox(width: 8),
               IconButton(
                 icon: const Icon(Icons.remove, color: Colors.white),
-                onPressed: jumlah > 1 ? () => setState(() => jumlah--) : null,
+                onPressed: jumlah > 1 ? () {
+                  setState(() {
+                    jumlah--;
+                    jumlahController.text = jumlah.toString();
+                  });
+                } : null,
                 style: IconButton.styleFrom(backgroundColor: Colors.grey.shade800, padding: const EdgeInsets.all(8)),
               ),
             ]),
