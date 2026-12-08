@@ -44,18 +44,29 @@ class _AdminTransaksiState extends State<AdminTransaksi> {
   }
 
   Future<void> ubahStatus(int id, String status) async {
-    final ok = await ApiService.updateStatusTransaksi(id, status);
-    if (ok) {
-      muat();
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            backgroundColor: status == 'sukses' ? Colors.green : (status == 'gagal' ? Colors.red : Colors.orange),
-            content: Text('Status diubah ke $status'),
-            duration: const Duration(seconds: 1),
-          ),
-        );
+    // Update lokal dulu supaya UI langsung berubah
+    setState(() {
+      for (int i = 0; i < list.length; i++) {
+        if (list[i]['id'] == id) {
+          final updated = Map<String, dynamic>.from(list[i]);
+          updated['status'] = status;
+          list[i] = updated;
+          break;
+        }
       }
+    });
+
+    final ok = await ApiService.updateStatusTransaksi(id, status);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: ok
+              ? (status == 'sukses' ? Colors.green : (status == 'gagal' ? Colors.red : Colors.orange))
+              : Colors.red,
+          content: Text(ok ? 'Status diubah ke $status' : 'Gagal ubah status - cek koneksi'),
+          duration: const Duration(seconds: 1),
+        ),
+      );
     }
   }
 
