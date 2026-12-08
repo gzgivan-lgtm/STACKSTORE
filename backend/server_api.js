@@ -226,11 +226,11 @@ app.delete('/api/products/:id', authMiddleware, async (req, res) => {
 
 app.post('/api/transaksi', authMiddleware, async (req, res) => {
   const { game, item, jumlah, total_harga, metode_bayar, id_game } = req.body;
-  await db.execute(
+  const [result] = await db.execute(
     'INSERT INTO transaksi (user_id, game, item, jumlah, total_harga, metode_bayar, id_game, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-    [req.user.id, game, item, jumlah || 1, total_harga, metode_bayar, id_game, 'sukses']
+    [req.user.id, game, item, jumlah || 1, total_harga, metode_bayar, id_game, 'pending']
   );
-  return res.status(201).json({ message: 'Transaksi berhasil' });
+  return res.status(201).json({ message: 'Transaksi berhasil', id: result.insertId });
 });
 
 app.get('/api/transaksi/saya', authMiddleware, async (req, res) => {

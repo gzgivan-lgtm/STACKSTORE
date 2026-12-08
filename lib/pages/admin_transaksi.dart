@@ -126,7 +126,7 @@ class _AdminTransaksiState extends State<AdminTransaksi> {
                                   const SizedBox(width: 8),
                                   DropdownButtonHideUnderline(
                                     child: DropdownButton<String>(
-                                      value: t['status'] ?? 'pending',
+                                      value: ['sukses', 'pending', 'gagal'].contains(t['status']) ? t['status'] : 'pending',
                                       dropdownColor: const Color(0xFF2D2D2D),
                                       isDense: true,
                                       items: const [
@@ -135,7 +135,7 @@ class _AdminTransaksiState extends State<AdminTransaksi> {
                                         DropdownMenuItem(value: 'gagal', child: Text('gagal', style: TextStyle(color: Colors.red, fontSize: 12, fontWeight: FontWeight.bold))),
                                       ],
                                       onChanged: (val) {
-                                        if (val != null && val != t['status']) {
+                                        if (val != null) {
                                           ubahStatus(t['id'] as int, val);
                                         }
                                       },

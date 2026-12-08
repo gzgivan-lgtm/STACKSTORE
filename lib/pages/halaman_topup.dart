@@ -125,9 +125,7 @@ class _HalamanTopupState extends State<HalamanTopup> {
         idGame: idController.text.trim(),
       );
       if (hasil['status'] == 201 && mounted) {
-        // Ambil ID transaksi terbaru milik user
-        final transaksiList = await ApiService.ambilTransaksiSaya();
-        final transaksiId = transaksiList.isNotEmpty ? transaksiList.first['id'] as int : 0;
+        final transaksiId = hasil['id'] as int? ?? 0;
         if (mounted) {
           Navigator.pushReplacement(
             context,

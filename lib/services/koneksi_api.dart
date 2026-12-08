@@ -130,7 +130,8 @@ class ApiService {
       'id_game': idGame,
     });
     http.Response response = await http.post(Uri.parse('$baseUrl/transaksi'), headers: headers, body: body);
-    return {'status': response.statusCode, 'data': jsonDecode(response.body)};
+    final data = jsonDecode(response.body);
+    return {'status': response.statusCode, 'data': data, 'id': data['id']};
   }
 
   static Future<List<dynamic>> ambilTransaksiSaya() async {
