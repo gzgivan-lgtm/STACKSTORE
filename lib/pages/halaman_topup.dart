@@ -358,7 +358,10 @@ class _HalamanTopupState extends State<HalamanTopup> {
                     Container(
                       width: 40, height: 40,
                       decoration: BoxDecoration(color: const Color(0xFF1A0000), borderRadius: BorderRadius.circular(8)),
-                      child: const Icon(Icons.qr_code, color: Colors.white, size: 22),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.asset('assets/img/qris_logo.png', fit: BoxFit.contain),
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
