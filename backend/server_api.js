@@ -249,6 +249,20 @@ app.get('/api/admin/transaksi', authMiddleware, adminMiddleware, async (req, res
   return res.json({ data: rows });
 });
 
+app.put('/api/admin/transaksi/:id/status', authMiddleware, adminMiddleware, async (req, res) => {
+  const { status } = req.body;
+  if (!['pending', 'sukses', 'gagal'].includes(status))
+    return res.status(400).json({ message: 'Status tidak valid' });
+  await db.execute('UPDATE transaksi SET status = ? WHERE id = ?', [status, req.params.id]);
+  return res.json({ message: 'Status transaksi diupdate' });
+});
+
+app.get('/api/transaksi/:id', authMiddleware, async (req, res) => {
+  const [rows] = await db.execute('SELECT * FROM transaksi WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
+  if (rows.length === 0) return res.status(404).json({ message: 'Transaksi tidak ditemukan' });
+  return res.json({ data: rows[0] });
+});
+
 app.get('/api/admin/users', authMiddleware, adminMiddleware, async (req, res) => {
   const [rows] = await db.execute('SELECT id, name, email, role, created_at FROM users ORDER BY id DESC');
   return res.json({ data: rows });

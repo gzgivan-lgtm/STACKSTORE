@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/data_game.dart';
+import '../services/koneksi_api.dart';
+import 'halaman_status_transaksi.dart';
 
 class HalamanTopup extends StatefulWidget {
   final String namaGame;
@@ -100,12 +102,9 @@ class _HalamanTopupState extends State<HalamanTopup> {
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Batal', style: TextStyle(color: Colors.grey))),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(backgroundColor: Colors.green, content: Text('Pesanan ${item['item']} berhasil!')),
-              );
-              setState(() { indexDipilih = null; jumlah = 1; idController.clear(); });
+              await _prosesTransaksi(item);
             },
             style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
             child: const Text('Pesan Sekarang', style: TextStyle(color: Colors.white)),
@@ -113,6 +112,50 @@ class _HalamanTopupState extends State<HalamanTopup> {
         ],
       ),
     );
+  }
+
+  Future<void> _prosesTransaksi(Map<String, dynamic> item) async {
+    try {
+      final hasil = await ApiService.buatTransaksi(
+        game: widget.namaGame,
+        item: item['item'],
+        jumlah: jumlah,
+        totalHarga: item['harga'] * jumlah,
+        metodeBayar: metodeDipilih!,
+        idGame: idController.text.trim(),
+      );
+      if (hasil['status'] == 201 && mounted) {
+        // Ambil ID transaksi terbaru milik user
+        final transaksiList = await ApiService.ambilTransaksiSaya();
+        final transaksiId = transaksiList.isNotEmpty ? transaksiList.first['id'] as int : 0;
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => HalamanStatusTransaksi(
+                transaksiId: transaksiId,
+                namaGame: widget.namaGame,
+                item: item['item'],
+                totalHarga: item['harga'] * jumlah,
+                metode: metodeDipilih!,
+                idGame: idController.text.trim(),
+                jumlah: jumlah,
+              ),
+            ),
+          );
+        }
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(backgroundColor: Colors.red, content: Text('Gagal membuat transaksi. Pastikan kamu sudah login.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(backgroundColor: Colors.red, content: Text('Gagal membuat transaksi. Pastikan kamu sudah login.')),
+        );
+      }
+    }
   }
 
   Widget _baris(String label, String nilai) {

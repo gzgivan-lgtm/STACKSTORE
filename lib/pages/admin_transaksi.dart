@@ -43,6 +43,54 @@ class _AdminTransaksiState extends State<AdminTransaksi> {
     return 'Rp $hasil';
   }
 
+  Future<void> ubahStatus(int id, String status) async {
+    final ok = await ApiService.updateStatusTransaksi(id, status);
+    if (ok) {
+      muat();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: status == 'sukses' ? Colors.green : (status == 'gagal' ? Colors.red : Colors.orange),
+            content: Text('Status diubah ke $status'),
+            duration: const Duration(seconds: 1),
+          ),
+        );
+      }
+    }
+  }
+
+  Widget _chipStatus(String? status) {
+    Color warna;
+    switch (status) {
+      case 'sukses': warna = Colors.green; break;
+      case 'gagal': warna = Colors.red; break;
+      default: warna = Colors.orange;
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: warna.withValues(alpha: 0.2),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(status ?? 'pending', style: TextStyle(color: warna, fontSize: 11, fontWeight: FontWeight.bold)),
+    );
+  }
+
+  Widget _tombolStatus(dynamic id, String status, Color warna) {
+    return GestureDetector(
+      onTap: () => ubahStatus(id as int, status),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(
+          color: warna.withValues(alpha: 0.15),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: warna.withValues(alpha: 0.4)),
+        ),
+        child: Text(status, style: TextStyle(color: warna, fontSize: 11, fontWeight: FontWeight.bold)),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return loading
@@ -76,15 +124,7 @@ class _AdminTransaksiState extends State<AdminTransaksi> {
                               Row(children: [
                                 Expanded(child: Text('${t['game']} — ${t['item']}',
                                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: t['status'] == 'sukses' ? Colors.green.withValues(alpha: 0.2) : Colors.red.withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Text(t['status'] ?? '-',
-                                      style: TextStyle(color: t['status'] == 'sukses' ? Colors.green : Colors.red, fontSize: 11)),
-                                ),
+                                _chipStatus(t['status']),
                               ]),
                               const SizedBox(height: 4),
                               Text('User: ${t['nama_user'] ?? 'Unknown'} (${t['email_user'] ?? '-'})',
@@ -93,6 +133,16 @@ class _AdminTransaksiState extends State<AdminTransaksi> {
                                   style: const TextStyle(color: Colors.white60, fontSize: 12)),
                               Text('Bayar: ${t['metode_bayar'] ?? '-'} | ${formatTanggal(t['created_at'])}',
                                   style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                              const SizedBox(height: 8),
+                              Wrap(
+                                spacing: 6,
+                                children: [
+                                  const Text('Ubah:', style: TextStyle(color: Colors.white38, fontSize: 11)),
+                                  _tombolStatus(t['id'], 'sukses', Colors.green),
+                                  _tombolStatus(t['id'], 'pending', Colors.orange),
+                                  _tombolStatus(t['id'], 'gagal', Colors.red),
+                                ],
+                              ),
                             ]),
                           );
                         },

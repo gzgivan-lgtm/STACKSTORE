@@ -145,6 +145,19 @@ class ApiService {
     return jsonDecode(response.body);
   }
 
+  static Future<Map<String, dynamic>> ambilTransaksiById(int id) async {
+    final headers = await _headerAuth();
+    http.Response response = await http.get(Uri.parse('$baseUrl/transaksi/$id'), headers: headers);
+    return jsonDecode(response.body);
+  }
+
+  static Future<bool> updateStatusTransaksi(int id, String status) async {
+    final headers = await _headerAuth();
+    String body = jsonEncode({'status': status});
+    http.Response response = await http.put(Uri.parse('$baseUrl/admin/transaksi/$id/status'), headers: headers, body: body);
+    return response.statusCode == 200;
+  }
+
   static Future<List<dynamic>> ambilSemuaTransaksi() async {
     final headers = await _headerAuth();
     http.Response response = await http.get(Uri.parse('$baseUrl/admin/transaksi'), headers: headers);
