@@ -332,6 +332,24 @@ app.get('/api/admin/statistik', authMiddleware, adminMiddleware, async (req, res
   return res.json({ total_user, total_transaksi, total_pendapatan: total_pendapatan || 0, total_game });
 });
 
+let tabelSudahDibuat = false;
+
+async function pastikanTabel() {
+  if (tabelSudahDibuat) return;
+  await buatTabel();
+  tabelSudahDibuat = true;
+}
+
+app.use(async (req, res, next) => {
+  try {
+    await pastikanTabel();
+    next();
+  } catch (err) {
+    console.error('DB init error:', err.message);
+    next();
+  }
+});
+
 buatTabel().then(() => {
   if (!process.env.VERCEL) {
     const PORT = process.env.PORT || 3000;
