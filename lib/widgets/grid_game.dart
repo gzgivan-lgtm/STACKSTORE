@@ -40,7 +40,7 @@ class _GameGridSectionState extends State<GameGridSection> {
 
   @override
   Widget build(BuildContext context) {
-    // Gabungkan: game dari API + game lokal (hindari duplikat nama)
+    // API games take priority; local data fills in anything not already listed
     final namaApiSet = _gameDariApi.map((g) => g['nama'].toString().toLowerCase()).toSet();
     final gameLokal = gameGridData.where((g) => !namaApiSet.contains(g['nama']!.toLowerCase())).toList();
 
@@ -49,7 +49,13 @@ class _GameGridSectionState extends State<GameGridSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Filter tab
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12, top: 4),
+            child: Text(
+              Bahasa.get('populer'),
+              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+            ),
+          ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
@@ -81,14 +87,20 @@ class _GameGridSectionState extends State<GameGridSection> {
           if (_loadingApi)
             const Center(child: Padding(
               padding: EdgeInsets.all(20),
-              child: CircularProgressIndicator(color: Colors.red, strokeWidth: 2),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(color: Colors.red, strokeWidth: 2),
+                  SizedBox(height: 8),
+                  Text('Memuat daftar game...', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                ],
+              ),
             ))
           else
             LayoutBuilder(
               builder: (context, constraints) {
                 int kolom = constraints.maxWidth > 600 ? 6 : 3;
 
-                // Total item = game dari API + game lokal
                 int totalItem = _gameDariApi.length + gameLokal.length;
 
                 return GridView.builder(
@@ -102,12 +114,10 @@ class _GameGridSectionState extends State<GameGridSection> {
                     childAspectRatio: 0.75,
                   ),
                   itemBuilder: (ctx, i) {
-                    // Tampilkan game dari API dulu
                     if (i < _gameDariApi.length) {
                       final g = _gameDariApi[i];
                       return _buildCardApi(ctx, g);
                     }
-                    // Lalu game lokal
                     final g = gameLokal[i - _gameDariApi.length];
                     return _buildCardLokal(ctx, g['nama']!, g['pub']!);
                   },
@@ -119,7 +129,6 @@ class _GameGridSectionState extends State<GameGridSection> {
     );
   }
 
-  // Card untuk game dari API
   Widget _buildCardApi(BuildContext ctx, Map<String, dynamic> g) {
     final String nama = g['nama'] ?? '';
     final String pub = g['publisher'] ?? '';
@@ -169,7 +178,6 @@ class _GameGridSectionState extends State<GameGridSection> {
     );
   }
 
-  // Card untuk game lokal (data_game.dart)
   Widget _buildCardLokal(BuildContext ctx, String nama, String pub) {
     final img = gameImg[nama];
     final hovered = _hoveredGame == nama;

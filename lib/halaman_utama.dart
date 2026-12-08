@@ -26,15 +26,15 @@ class HomePage extends StatelessWidget {
           ],
         ),
         actions: [
-          // Dropdown pilih bahasa
           DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: Bahasa.aktif,
               dropdownColor: const Color(0xFF2D0000),
-              icon: const Icon(Icons.arrow_drop_down, color: Colors.white),
+              icon: const SizedBox.shrink(),
+              underline: const SizedBox.shrink(),
               items: const [
-                DropdownMenuItem(value: 'id', child: Text('🇮🇩 ID', style: TextStyle(color: Colors.white, fontSize: 12))),
-                DropdownMenuItem(value: 'en', child: Text('🇺🇸 EN', style: TextStyle(color: Colors.white, fontSize: 12))),
+                DropdownMenuItem(value: 'id', child: Text('🇮🇩 ID', style: TextStyle(color: Colors.white, fontSize: 13))),
+                DropdownMenuItem(value: 'en', child: Text('🇺🇸 EN', style: TextStyle(color: Colors.white, fontSize: 13))),
               ],
               onChanged: (val) {
                 if (val != null) {
@@ -44,6 +44,7 @@ class HomePage extends StatelessWidget {
               },
             ),
           ),
+          const SizedBox(width: 4),
           Builder(
             builder: (ctx) => IconButton(
               icon: const Icon(Icons.menu, color: Colors.white),
@@ -56,7 +57,6 @@ class HomePage extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // Konten utama dibatasi 900px
             Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 900),

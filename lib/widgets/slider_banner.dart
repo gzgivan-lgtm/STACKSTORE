@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-// Widget banner slider yang bisa digeser kiri-kanan
-// Menampilkan daftar gambar banner dengan dot indicator di bawah
 class BannerSlider extends StatefulWidget {
   const BannerSlider({super.key});
 
@@ -42,7 +40,6 @@ class _BannerSliderState extends State<BannerSlider> {
               ),
             ),
           ),
-          // Dot indicator
           Positioned(
             bottom: 10, left: 0, right: 0,
             child: Row(

@@ -205,7 +205,7 @@ class _HalamanTopupState extends State<HalamanTopup> {
               const Row(children: [
                 Icon(Icons.info_outline, color: Colors.red, size: 14),
                 SizedBox(width: 4),
-                Flexible(child: Text('Please make sure you fill the correct account data', style: TextStyle(color: Colors.red, fontSize: 11))),
+                Flexible(child: Text('Pastikan ID yang kamu masukkan sudah benar.', style: TextStyle(color: Colors.red, fontSize: 11))),
               ]),
             ]),
           ),
@@ -317,24 +317,14 @@ class _HalamanTopupState extends State<HalamanTopup> {
                       child: const Icon(Icons.qr_code, color: Colors.white, size: 22),
                     ),
                     const SizedBox(width: 12),
-                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('QRIS (All Payment)', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                      const Text('QR Code Standar Pembayaran Nasional', style: TextStyle(color: Colors.white54, fontSize: 11)),
-                    ]),
-                    const Spacer(),
-                    const Text('Min. Rp 100', style: TextStyle(color: Colors.red, fontSize: 11)),
-                  ]),
-                  Positioned(
-                    top: 0, right: 0,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        borderRadius: BorderRadius.only(topRight: Radius.circular(10), bottomLeft: Radius.circular(6)),
-                      ),
-                      child: const Text('BEST\nPRICE', style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.bold), textAlign: TextAlign.center),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Text('QRIS', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                        const Text('QR Code Standar Pembayaran Nasional', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                      ]),
                     ),
-                  ),
+                    const Text('Min. Rp 100', style: TextStyle(color: Colors.white54, fontSize: 11)),
+                  ]),
                 ],
               ),
             ),

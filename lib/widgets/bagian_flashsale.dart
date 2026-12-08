@@ -25,7 +25,6 @@ class _FlashSaleSectionState extends State<FlashSaleSection> {
     try {
       final dataApi = await ApiService.ambilFlashSalePublik();
 
-      // Konversi data dari API ke format yang sama dengan data lokal
       final dariApi = dataApi.map<Map<String, String>>((item) {
         return {
           'game': item['game']?.toString() ?? '',
@@ -37,7 +36,6 @@ class _FlashSaleSectionState extends State<FlashSaleSection> {
       }).toList();
 
       setState(() {
-        // Gabungkan: data API dulu, lalu data lokal
         _listFlashSale = [...dariApi, ...flashSaleData];
       });
     } catch (e) {
@@ -65,7 +63,6 @@ class _FlashSaleSectionState extends State<FlashSaleSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header flash sale
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
           child: Container(
@@ -77,35 +74,51 @@ class _FlashSaleSectionState extends State<FlashSaleSection> {
             child: Row(
               children: [
                 const Icon(Icons.flash_on, size: 18, color: Color(0xFFFFD700)),
-                const SizedBox(width: 6),
+                const SizedBox(width: 8),
                 Text(Bahasa.get('flash_sale'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                const SizedBox(width: 10),
-                ...['187', '21', '120', '52'].map((t) => Container(
-                  margin: const EdgeInsets.only(right: 4),
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: Colors.black, borderRadius: BorderRadius.circular(20)),
-                  child: Text(t, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-                )),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: Colors.red.withValues(alpha: 0.4)),
+                  ),
+                  child: const Text('Terbatas', style: TextStyle(color: Colors.red, fontSize: 11, fontWeight: FontWeight.bold)),
+                ),
               ],
             ),
           ),
         ),
-        // Subtitle
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            color: const Color(0xFF250000),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: const BoxDecoration(
+              color: Color(0xFF250000),
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(12)),
+            ),
             child: Text(
-              '${Bahasa.get('pesan_sekarang')}! Persediaan terbatas.',
-              style: const TextStyle(color: Colors.white70, fontSize: 12),
+              Bahasa.get('pesan_sekarang'),
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
             ),
           ),
         ),
-        // List card
         _loading
-            ? const SizedBox(height: 60, child: Center(child: CircularProgressIndicator(color: Colors.red, strokeWidth: 2)))
+            ? const SizedBox(
+                height: 60,
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(color: Colors.red, strokeWidth: 2),
+                      SizedBox(height: 8),
+                      Text('Memuat flash sale...', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                    ],
+                  ),
+                ),
+              )
             : SizedBox(
                 height: 220,
                 child: ListView.builder(
