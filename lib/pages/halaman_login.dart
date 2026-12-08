@@ -46,14 +46,13 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      // Kirim data login ke API
       Map<String, dynamic> hasil = await ApiService.login(email, password);
       int statusCode = hasil['status'];
       Map<String, dynamic> data = hasil['data'];
 
       if (statusCode == 200) {
         if (mounted) {
-          // Jika admin, arahkan ke dashboard admin
+          // Admin gets routed to dashboard; regular users go to HomePage
           final role = data['user']['role'] ?? 'user';
           final halaman = role == 'admin' ? const AdminDashboard() : const HomePage();
           Navigator.pushAndRemoveUntil(
@@ -100,8 +99,7 @@ class _LoginPageState extends State<LoginPage> {
             const SizedBox(height: 40),
 
             // Logo
-            Text(
-              'StackStore',
+            Text(              'StackStore',
               style: GoogleFonts.rubikMonoOne(color: Colors.red, fontSize: 28),
             ),
             const SizedBox(height: 8),
@@ -112,7 +110,6 @@ class _LoginPageState extends State<LoginPage> {
 
             const SizedBox(height: 40),
 
-            // Tampilkan pesan error jika ada
             if (pesanError.isNotEmpty)
               Container(
                 width: double.infinity,
@@ -129,14 +126,12 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
 
-            // Label Email
             const Text(
               'Email',
               style: TextStyle(color: Colors.white70, fontSize: 13),
             ),
             const SizedBox(height: 6),
 
-            // Input Email
             TextField(
               controller: emailController,
               style: const TextStyle(color: Colors.white),

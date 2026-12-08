@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-// Widget footer di bagian bawah halaman
-// Berisi banner, deskripsi, kontak, dan copyright
 class FooterSection extends StatelessWidget {
   const FooterSection({super.key});
 
@@ -15,7 +13,6 @@ class FooterSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Banner di footer
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: Image.asset('assets/img/banner-stack.png', width: double.infinity, fit: BoxFit.cover),
@@ -24,7 +21,7 @@ class FooterSection extends StatelessWidget {
           Text('StackStore', style: GoogleFonts.rubikMonoOne(color: Colors.red, fontSize: 20)),
           const SizedBox(height: 10),
           const Text(
-            'Stackora adalah platform top up game termurah, teraman, dan terpercaya di Indonesia. Menyediakan layanan 24 jam untuk berbagai game populer dengan proses instan dan metode pembayaran terlengkap.',
+            'StackStore adalah platform top up game untuk berbagai game populer. Tersedia layanan transaksi online dengan berbagai metode pembayaran.',
             style: TextStyle(color: Colors.white60, fontSize: 12, height: 1.6),
           ),
           const SizedBox(height: 16),
