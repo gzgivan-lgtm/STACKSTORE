@@ -187,7 +187,7 @@ app.post('/api/login', async (req, res) => {
 });
 
 app.get('/api/public/games', async (req, res) => {
-  const [rows] = await db.execute('SELECT * FROM games WHERE aktif = 1 ORDER BY id DESC');
+  const [rows] = await db.execute('SELECT * FROM games WHERE aktif = 1 ORDER BY id ASC');
   return res.json({ data: rows });
 });
 

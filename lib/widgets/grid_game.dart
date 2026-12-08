@@ -114,12 +114,12 @@ class _GameGridSectionState extends State<GameGridSection> {
                     childAspectRatio: 0.75,
                   ),
                   itemBuilder: (ctx, i) {
-                    if (i < _gameDariApi.length) {
-                      final g = _gameDariApi[i];
-                      return _buildCardApi(ctx, g);
+                    if (i < gameLokal.length) {
+                      final g = gameLokal[i];
+                      return _buildCardLokal(ctx, g['nama']!, g['pub']!);
                     }
-                    final g = gameLokal[i - _gameDariApi.length];
-                    return _buildCardLokal(ctx, g['nama']!, g['pub']!);
+                    final g = _gameDariApi[i - gameLokal.length];
+                    return _buildCardApi(ctx, g);
                   },
                 );
               },
