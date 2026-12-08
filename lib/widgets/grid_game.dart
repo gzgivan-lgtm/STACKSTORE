@@ -3,6 +3,7 @@ import '../data/data_game.dart';
 import '../data/bahasa.dart';
 import '../services/koneksi_api.dart';
 import '../pages/halaman_topup.dart';
+import '../pages/halaman_pln.dart';
 
 const String serverBase = 'https://stackstore-backend.vercel.app';
 
@@ -19,7 +20,7 @@ class _GameGridSectionState extends State<GameGridSection> {
   List<dynamic> _gameDariApi = [];
   bool _loadingApi = false;
 
-  final List<String> _tabs = ['Top Up Game', 'Link', 'Voucher', 'Joki', 'Kebutuhan'];
+  final List<String> _tabs = ['Top Up Game', 'Kebutuhan'];
 
   @override
   void initState() {
@@ -84,7 +85,9 @@ class _GameGridSectionState extends State<GameGridSection> {
 
           const SizedBox(height: 12),
 
-          if (_loadingApi)
+          if (_selectedTab == 'Kebutuhan')
+            _buildGridKebutuhan(context)
+          else if (_loadingApi)
             const Center(child: Padding(
               padding: EdgeInsets.all(20),
               child: Column(
@@ -228,6 +231,60 @@ class _GameGridSectionState extends State<GameGridSection> {
     return Container(
       color: const Color(0xFF1A0000),
       child: const Center(child: Icon(Icons.games, color: Colors.white38, size: 36)),
+    );
+  }
+
+  Widget _buildGridKebutuhan(BuildContext ctx) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        int kolom = constraints.maxWidth > 600 ? 6 : 3;
+        return GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: kolom,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
+          childAspectRatio: 0.75,
+          children: [
+            MouseRegion(
+              onEnter: (_) => setState(() => _hoveredGame = 'pln'),
+              onExit: (_) => setState(() => _hoveredGame = ''),
+              child: GestureDetector(
+                onTap: () => Navigator.push(ctx, MaterialPageRoute(builder: (_) => const HalamanPLN())),
+                child: AnimatedScale(
+                  scale: _hoveredGame == 'pln' ? 1.05 : 1.0,
+                  duration: const Duration(milliseconds: 150),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2D0000),
+                      borderRadius: BorderRadius.circular(12),
+                      border: _hoveredGame == 'pln' ? Border.all(color: Colors.red.withValues(alpha: 0.6), width: 1.5) : null,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+                            child: Image.asset('assets/img/pln.png', width: double.infinity, fit: BoxFit.cover),
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(6, 6, 6, 8),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text('PLN', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11), overflow: TextOverflow.ellipsis),
+                            Text('Token Listrik', style: TextStyle(color: Colors.white54, fontSize: 10), overflow: TextOverflow.ellipsis),
+                          ]),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
