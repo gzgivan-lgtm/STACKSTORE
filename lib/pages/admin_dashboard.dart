@@ -70,7 +70,12 @@ class _AdminDashboardState extends State<AdminDashboard> {
               children: [
                 // Top bar
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                  padding: EdgeInsets.only(
+                    left: 20,
+                    right: 20,
+                    top: MediaQuery.of(context).padding.top + 14,
+                    bottom: 14,
+                  ),
                   color: const Color(0xFF1A1A1A),
                   child: Row(
                     children: [
