@@ -1,6 +1,4 @@
-if (!process.env.VERCEL) {
-  require('dotenv').config();
-}
+﻿require('dotenv').config();
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
@@ -12,12 +10,7 @@ const fs = require('fs');
 
 const app = express();
 app.use(express.json());
-app.use(cors({
-  origin: '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-}));
-app.options('*', cors());
+app.use(cors());
 
 // Sajikan folder uploads sebagai static
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -51,7 +44,7 @@ const db = mysql.createPool({
 });
 
 async function buatTabel() {
-  // ALTER gagal diam-diam jika kolom sudah ada — itu memang yang diharapkan
+  // ALTER gagal diam-diam jika kolom sudah ada ΓÇö itu memang yang diharapkan
   try {
     await db.execute(`ALTER TABLE users ADD COLUMN role ENUM('user','admin') DEFAULT 'user'`);
   } catch (e) {
@@ -194,7 +187,7 @@ app.post('/api/login', async (req, res) => {
 });
 
 app.get('/api/public/games', async (req, res) => {
-  const [rows] = await db.execute('SELECT * FROM games WHERE aktif = 1 ORDER BY id ASC');
+  const [rows] = await db.execute('SELECT * FROM games WHERE aktif = 1 ORDER BY id DESC');
   return res.json({ data: rows });
 });
 
@@ -233,11 +226,11 @@ app.delete('/api/products/:id', authMiddleware, async (req, res) => {
 
 app.post('/api/transaksi', authMiddleware, async (req, res) => {
   const { game, item, jumlah, total_harga, metode_bayar, id_game } = req.body;
-  const [result] = await db.execute(
+  await db.execute(
     'INSERT INTO transaksi (user_id, game, item, jumlah, total_harga, metode_bayar, id_game, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-    [req.user.id, game, item, jumlah || 1, total_harga, metode_bayar, id_game, 'pending']
+    [req.user.id, game, item, jumlah || 1, total_harga, metode_bayar, id_game, 'sukses']
   );
-  return res.status(201).json({ message: 'Transaksi berhasil', id: result.insertId });
+  return res.status(201).json({ message: 'Transaksi berhasil' });
 });
 
 app.get('/api/transaksi/saya', authMiddleware, async (req, res) => {
@@ -254,20 +247,6 @@ app.get('/api/admin/transaksi', authMiddleware, adminMiddleware, async (req, res
     ORDER BY t.created_at DESC
   `);
   return res.json({ data: rows });
-});
-
-app.put('/api/admin/transaksi/:id/status', authMiddleware, adminMiddleware, async (req, res) => {
-  const { status } = req.body;
-  if (!['pending', 'sukses', 'gagal'].includes(status))
-    return res.status(400).json({ message: 'Status tidak valid' });
-  await db.execute('UPDATE transaksi SET status = ? WHERE id = ?', [status, req.params.id]);
-  return res.json({ message: 'Status transaksi diupdate' });
-});
-
-app.get('/api/transaksi/:id', authMiddleware, async (req, res) => {
-  const [rows] = await db.execute('SELECT * FROM transaksi WHERE id = ? AND user_id = ?', [req.params.id, req.user.id]);
-  if (rows.length === 0) return res.status(404).json({ message: 'Transaksi tidak ditemukan' });
-  return res.json({ data: rows[0] });
 });
 
 app.get('/api/admin/users', authMiddleware, adminMiddleware, async (req, res) => {
@@ -332,24 +311,6 @@ app.get('/api/admin/statistik', authMiddleware, adminMiddleware, async (req, res
   const [[{ total_pendapatan }]] = await db.execute('SELECT SUM(total_harga) as total_pendapatan FROM transaksi WHERE status = "sukses"');
   const [[{ total_game }]] = await db.execute('SELECT COUNT(*) as total_game FROM games');
   return res.json({ total_user, total_transaksi, total_pendapatan: total_pendapatan || 0, total_game });
-});
-
-let tabelSudahDibuat = false;
-
-async function pastikanTabel() {
-  if (tabelSudahDibuat) return;
-  await buatTabel();
-  tabelSudahDibuat = true;
-}
-
-app.use(async (req, res, next) => {
-  try {
-    await pastikanTabel();
-    next();
-  } catch (err) {
-    console.error('DB init error:', err.message);
-    next();
-  }
 });
 
 buatTabel().then(() => {
